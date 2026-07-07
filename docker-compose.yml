@@ -1,8 +1,8 @@
-version: "3.9"
-
 services:
+
   postgres:
     image: postgres:16-alpine
+
     container_name: pulsegrid-postgres
 
     restart: unless-stopped
@@ -24,6 +24,26 @@ services:
       timeout: 5s
       retries: 5
 
+  backend:
+    build:
+      context: ./backend
+
+    container_name: pulsegrid-backend
+
+    restart: unless-stopped
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    env_file:
+      - .env
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./backend:/app
+
 volumes:
   postgres_data:
-

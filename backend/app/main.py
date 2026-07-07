@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app.core.config import settings
+
 app = FastAPI(
-    title="PulseGrid AI API",
+    title=settings.app_name,
     description="AI-powered Decision Intelligence Platform for District Public Healthcare",
     version="0.1.0",
 )
@@ -11,8 +13,10 @@ app = FastAPI(
 @app.get("/", tags=["Root"])
 async def root():
     return {
-        "message": "Welcome to PulseGrid AI",
-        "status": "running",
+        "THIS_IS_THE_NEW_BACKEND": True,
+        "application": settings.app_name,
+        "environment": settings.app_env,
+        "database": settings.postgres_db,
     }
 
 
@@ -23,15 +27,6 @@ async def health():
         content={
             "status": "healthy",
             "service": "backend",
+            "environment": settings.app_env,
         },
     )
-from app.core.config import settings
-
-
-@app.get("/")
-async def root():
-    return {
-        "application": settings.app_name,
-        "environment": settings.app_env,
-        "database": settings.postgres_db,
-    }
