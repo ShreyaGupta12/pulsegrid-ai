@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.logging import logger
-
+from app.api.v1.health_centers import router as health_center_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,7 +24,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-
+app.include_router(
+    health_center_router,
+    prefix=settings.api_v1_prefix,
+)
 @app.get("/", tags=["Root"])
 async def root():
     logger.info("Root endpoint accessed")
