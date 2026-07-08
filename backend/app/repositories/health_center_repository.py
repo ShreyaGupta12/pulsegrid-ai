@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.health_center import HealthCenter
@@ -27,25 +28,32 @@ class HealthCenterRepository:
         return health_center
 
     def get(self, health_center_id: UUID) -> HealthCenter | None:
-        return (
-            self.db.query(HealthCenter)
-            .filter(HealthCenter.id == health_center_id)
-            .first()
+        stmt = select(HealthCenter).where(
+            HealthCenter.id == health_center_id
         )
+
+        result = self.db.execute(stmt)
+
+        return result.scalar_one_or_none()
 
     def get_by_center_code(self, center_code: str) -> HealthCenter | None:
-        return (
-            self.db.query(HealthCenter)
-            .filter(HealthCenter.center_code == center_code)
-            .first()
+        stmt = select(HealthCenter).where(
+            HealthCenter.center_code == center_code
         )
 
+        result = self.db.execute(stmt)
+
+        return result.scalar_one_or_none()
+
     def list(self) -> list[HealthCenter]:
-        return (
-            self.db.query(HealthCenter)
+        stmt = (
+            select(HealthCenter)
             .order_by(HealthCenter.name)
-            .all()
         )
+
+        result = self.db.execute(stmt)
+
+        return list(result.scalars().all())
 
     def update(
         self,

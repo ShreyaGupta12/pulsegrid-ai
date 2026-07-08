@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-
+from app.api.v1.medicines import router as medicine_router
 from app.core.config import settings
 from app.core.logging import logger
 from app.api.v1.health_centers import router as health_center_router
@@ -28,6 +28,12 @@ app.include_router(
     health_center_router,
     prefix=settings.api_v1_prefix,
 )
+app.include_router(
+    medicine_router,
+    prefix=settings.api_v1_prefix,
+)
+
+
 @app.get("/", tags=["Root"])
 async def root():
     logger.info("Root endpoint accessed")
