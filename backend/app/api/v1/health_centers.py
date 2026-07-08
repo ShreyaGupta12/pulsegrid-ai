@@ -1,10 +1,8 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
-from app.repositories.health_center_repository import HealthCenterRepository
+from app.api.dependencies.services import get_health_center_service
 from app.schemas.health_center import (
     HealthCenterCreate,
     HealthCenterResponse,
@@ -18,10 +16,6 @@ router = APIRouter(
 )
 
 
-def get_service(db: Session = Depends(get_db)) -> HealthCenterService:
-    repository = HealthCenterRepository(db)
-    return HealthCenterService(repository)
-
 
 @router.post(
     "",
@@ -30,7 +24,7 @@ def get_service(db: Session = Depends(get_db)) -> HealthCenterService:
 )
 def create_health_center(
     data: HealthCenterCreate,
-    service: HealthCenterService = Depends(get_service),
+    service: HealthCenterService = Depends(get_health_center_service),
 ):
     return service.create(data)
 
@@ -40,7 +34,7 @@ def create_health_center(
     response_model=list[HealthCenterResponse],
 )
 def list_health_centers(
-    service: HealthCenterService = Depends(get_service),
+    service: HealthCenterService = Depends(get_health_center_service),
 ):
     return service.list()
 
@@ -51,7 +45,7 @@ def list_health_centers(
 )
 def get_health_center(
     health_center_id: UUID,
-    service: HealthCenterService = Depends(get_service),
+    service: HealthCenterService = Depends(get_health_center_service),
 ):
     return service.get(health_center_id)
 
@@ -63,7 +57,7 @@ def get_health_center(
 def update_health_center(
     health_center_id: UUID,
     data: HealthCenterUpdate,
-    service: HealthCenterService = Depends(get_service),
+    service: HealthCenterService = Depends(get_health_center_service),
 ):
     return service.update(health_center_id, data)
 
@@ -74,7 +68,7 @@ def update_health_center(
 )
 def delete_health_center(
     health_center_id: UUID,
-    service: HealthCenterService = Depends(get_service),
+    service: HealthCenterService = Depends(get_health_center_service),
 ):
     service.delete(health_center_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
