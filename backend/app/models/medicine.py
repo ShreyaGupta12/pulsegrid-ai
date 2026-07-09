@@ -8,16 +8,7 @@ from sqlalchemy.orm import mapped_column
 
 from app.models.base_model import BaseModel
 
-
-class MedicineCategory(str, Enum):
-    ANTIBIOTIC = "ANTIBIOTIC"
-    ANALGESIC = "ANALGESIC"
-    ANTIVIRAL = "ANTIVIRAL"
-    VACCINE = "VACCINE"
-    IV_FLUID = "IV_FLUID"
-    EMERGENCY = "EMERGENCY"
-    OTHER = "OTHER"
-
+from app.core.enums import MedicineCategory
 
 class Medicine(BaseModel):
     __tablename__ = "medicines"

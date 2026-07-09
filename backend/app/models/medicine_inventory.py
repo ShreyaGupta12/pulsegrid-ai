@@ -16,11 +16,8 @@ from sqlalchemy.orm import relationship
 from app.models.base_model import BaseModel
 
 
-class InventoryStatus(str, Enum):
-    NORMAL = "NORMAL"
-    LOW = "LOW"
-    OUT_OF_STOCK = "OUT_OF_STOCK"
-    EXPIRED = "EXPIRED"
+from enum import Enum
+from app.core.enums import InventoryStatus
 
 
 class MedicineInventory(BaseModel):
@@ -82,7 +79,10 @@ class MedicineInventory(BaseModel):
         nullable=True,
     )
 
+    from sqlalchemy import Enum as SQLEnum
+
     status: Mapped[InventoryStatus] = mapped_column(
+        SQLEnum(InventoryStatus),
         default=InventoryStatus.NORMAL,
         nullable=False,
     )

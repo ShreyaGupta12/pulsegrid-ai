@@ -3,8 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.medicine import MedicineCategory
-
+from app.core.enums import MedicineCategory
 
 class MedicineBase(BaseModel):
     medicine_code: str = Field(max_length=30)

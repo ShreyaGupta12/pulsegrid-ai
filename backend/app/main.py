@@ -32,7 +32,28 @@ app.include_router(
     medicine_router,
     prefix=settings.api_v1_prefix,
 )
+from app.api.v1.medicine_inventory import (
+    router as medicine_inventory_router,
+)
 
+app.include_router(
+    medicine_inventory_router,
+    prefix="/api/v1",
+)
+from app.api.v1.medicine_inventory import (
+    router as medicine_inventory_router,
+)
+app.include_router(
+    medicine_inventory_router,
+    prefix="/api/v1",
+)
+from app.api.v1.medicine_inventory import (
+    router as medicine_inventory_router,
+)
+app.include_router(
+    medicine_inventory_router,
+    prefix="/api/v1",
+)
 
 @app.get("/", tags=["Root"])
 async def root():
