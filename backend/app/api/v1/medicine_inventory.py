@@ -45,6 +45,41 @@ def list_inventory(
     "/{inventory_id}",
     response_model=MedicineInventoryResponse,
 )
+@router.get(
+    "/low-stock",
+    response_model=list[MedicineInventoryResponse],
+)
+def list_low_stock(
+    service: MedicineInventoryService = Depends(
+        get_medicine_inventory_service
+    ),
+):
+    return service.list_low_stock()
+
+
+@router.get(
+    "/out-of-stock",
+    response_model=list[MedicineInventoryResponse],
+)
+def list_out_of_stock(
+    service: MedicineInventoryService = Depends(
+        get_medicine_inventory_service
+    ),
+):
+    return service.list_out_of_stock()
+
+
+@router.get(
+    "/expired",
+    response_model=list[MedicineInventoryResponse],
+)
+def list_expired(
+    service: MedicineInventoryService = Depends(
+        get_medicine_inventory_service
+    ),
+):
+    return service.list_expired()
+
 def get_inventory(
     inventory_id: UUID,
     service: MedicineInventoryService = Depends(

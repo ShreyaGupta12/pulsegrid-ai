@@ -8,7 +8,13 @@ from app.schemas.health_center import (
     HealthCenterCreate,
     HealthCenterUpdate,
 )
+from sqlalchemy import func
 
+from app.models.patient_visit import PatientVisit
+from app.models.medicine_inventory import (
+    MedicineInventory,
+)
+from app.core.enums import InventoryStatus
 
 class HealthCenterRepository:
     """
@@ -74,3 +80,46 @@ class HealthCenterRepository:
     def delete(self, health_center: HealthCenter) -> None:
         self.db.delete(health_center)
         self.db.commit()
+
+    def get_performance(self):
+        rows = (
+            self.db.query(
+                HealthCenter.id,
+                HealthCenter.name,
+
+                func.count(
+                    PatientVisit.id
+                ).label("total_visits"),
+
+                func.count(
+                    MedicineInventory.id
+                ).filter(
+                    MedicineInventory.status
+                    == InventoryStatus.LOW
+                ).label("low_stock"),
+
+                func.count(
+                    MedicineInventory.id
+                ).filter(
+                    MedicineInventory.status
+                    == InventoryStatus.OUT_OF_STOCK
+                ).label("out_of_stock"),
+            )
+            .outerjoin(
+                PatientVisit,
+                PatientVisit.health_center_id
+                == HealthCenter.id,
+            )
+            .outerjoin(
+                MedicineInventory,
+                MedicineInventory.health_center_id
+                == HealthCenter.id,
+            )
+            .group_by(
+                HealthCenter.id,
+                HealthCenter.name,
+            )
+            .all()
+        )
+
+        return rows

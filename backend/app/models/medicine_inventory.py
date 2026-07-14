@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from enum import Enum
 from uuid import UUID
 
 from sqlalchemy import Boolean
@@ -18,7 +17,7 @@ from app.models.base_model import BaseModel
 
 from enum import Enum
 from app.core.enums import InventoryStatus
-
+from sqlalchemy import Enum as SQLEnum
 
 class MedicineInventory(BaseModel):
     __tablename__ = "medicine_inventory"
@@ -78,8 +77,6 @@ class MedicineInventory(BaseModel):
         DateTime(timezone=True),
         nullable=True,
     )
-
-    from sqlalchemy import Enum as SQLEnum
 
     status: Mapped[InventoryStatus] = mapped_column(
         SQLEnum(InventoryStatus),

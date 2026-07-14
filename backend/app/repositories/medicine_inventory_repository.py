@@ -8,7 +8,7 @@ from app.schemas.medicine_inventory import (
     MedicineInventoryCreate,
     MedicineInventoryUpdate,
 )
-
+from app.core.enums import InventoryStatus
 
 class MedicineInventoryRepository:
     """
@@ -19,17 +19,17 @@ class MedicineInventoryRepository:
         self.db = db
 
     def create(
-        self,
-        data: MedicineInventoryCreate,
-    ) -> MedicineInventory:
+            self,
+            data: dict,
+        ) -> MedicineInventory:
 
-        inventory = MedicineInventory(**data.model_dump())
+            inventory = MedicineInventory(**data)
 
-        self.db.add(inventory)
-        self.db.commit()
-        self.db.refresh(inventory)
+            self.db.add(inventory)
+            self.db.commit()
+            self.db.refresh(inventory)
 
-        return inventory
+            return inventory
 
     def get(
         self,
@@ -105,3 +105,35 @@ class MedicineInventoryRepository:
         )
 
         return list(self.db.execute(stmt).scalars().all())
+    
+    def get_low_stock(self):
+        return (
+            self.db.query(MedicineInventory)
+            .filter(
+                MedicineInventory.status == InventoryStatus.LOW,
+                MedicineInventory.is_active.is_(True),
+            )
+            .all()
+        )
+
+
+    def get_out_of_stock(self):
+        return (
+            self.db.query(MedicineInventory)
+            .filter(
+                MedicineInventory.status == InventoryStatus.OUT_OF_STOCK,
+                MedicineInventory.is_active.is_(True),
+            )
+            .all()
+        )
+
+
+    def get_expired(self):
+        return (
+            self.db.query(MedicineInventory)
+            .filter(
+                MedicineInventory.status == InventoryStatus.EXPIRED,
+                MedicineInventory.is_active.is_(True),
+            )
+            .all()
+        )

@@ -3,7 +3,7 @@ Health Center ORM model.
 """
 
 from enum import Enum
-
+from app.core.enums import HealthCenterType
 from sqlalchemy import Boolean
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import Float

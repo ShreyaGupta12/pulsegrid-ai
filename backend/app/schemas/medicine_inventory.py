@@ -1,11 +1,11 @@
 from datetime import date
 from datetime import datetime
-from enum import Enum
 from uuid import UUID
 
 from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
+
 from app.core.enums import InventoryStatus
 
 
@@ -20,13 +20,13 @@ class MedicineInventoryBase(BaseModel):
 
     unit_cost: float | None = Field(default=None, ge=0)
 
-    batch_number: str | None = Field(default=None, max_length=100)
+    batch_number: str | None = Field(
+        default=None,
+        max_length=100,
+    )
 
     expiry_date: date | None = None
-
     last_restocked: datetime | None = None
-
-    status: InventoryStatus = InventoryStatus.NORMAL
 
     is_active: bool = True
 
@@ -43,18 +43,20 @@ class MedicineInventoryUpdate(BaseModel):
 
     unit_cost: float | None = Field(default=None, ge=0)
 
-    batch_number: str | None = Field(default=None, max_length=100)
+    batch_number: str | None = Field(
+        default=None,
+        max_length=100,
+    )
 
     expiry_date: date | None = None
-
     last_restocked: datetime | None = None
-
-    status: InventoryStatus | None = None
 
     is_active: bool | None = None
 
 
 class MedicineInventoryResponse(MedicineInventoryBase):
+    status: InventoryStatus
+
     id: UUID
     created_at: datetime
     updated_at: datetime

@@ -23,3 +23,27 @@ class InventoryStatus(str, Enum):
     LOW = "LOW"
     OUT_OF_STOCK = "OUT_OF_STOCK"
     EXPIRED = "EXPIRED"
+
+class PatientGender(str, Enum):
+    MALE = "MALE"
+    FEMALE = "FEMALE"
+    OTHER = "OTHER"
+
+
+class Department(str, Enum):
+    GENERAL = "GENERAL"
+    PEDIATRICS = "PEDIATRICS"
+    GYNECOLOGY = "GYNECOLOGY"
+    ORTHOPEDICS = "ORTHOPEDICS"
+    CARDIOLOGY = "CARDIOLOGY"
+    DERMATOLOGY = "DERMATOLOGY"
+    ENT = "ENT"
+    OPHTHALMOLOGY = "OPHTHALMOLOGY"
+    DENTAL = "DENTAL"
+    EMERGENCY = "EMERGENCY"
+
+class AttendanceStatus(str, Enum):
+    PRESENT = "PRESENT"
+    ABSENT = "ABSENT"
+    ON_LEAVE = "ON_LEAVE"
+    LATE = "LATE"

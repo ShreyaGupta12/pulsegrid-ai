@@ -6,6 +6,7 @@ from app.api.v1.medicines import router as medicine_router
 from app.core.config import settings
 from app.core.logging import logger
 from app.api.v1.health_centers import router as health_center_router
+from app.api.v1.patient_visits import router as patient_visit_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,6 +33,10 @@ app.include_router(
     medicine_router,
     prefix=settings.api_v1_prefix,
 )
+app.include_router(
+    patient_visit_router,
+    prefix="/api/v1",
+)
 from app.api.v1.medicine_inventory import (
     router as medicine_inventory_router,
 )
@@ -40,21 +45,13 @@ app.include_router(
     medicine_inventory_router,
     prefix="/api/v1",
 )
-from app.api.v1.medicine_inventory import (
-    router as medicine_inventory_router,
+from app.api.v1.dashboard import (
+    router as dashboard_router,
 )
 app.include_router(
-    medicine_inventory_router,
+    dashboard_router,
     prefix="/api/v1",
 )
-from app.api.v1.medicine_inventory import (
-    router as medicine_inventory_router,
-)
-app.include_router(
-    medicine_inventory_router,
-    prefix="/api/v1",
-)
-
 @app.get("/", tags=["Root"])
 async def root():
     logger.info("Root endpoint accessed")
