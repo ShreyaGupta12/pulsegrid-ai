@@ -1,86 +1,35 @@
 from functools import lru_cache
 
-from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """
-    Application configuration loaded from environment variables.
-    """
+    """Application configuration."""
 
-    model_config = SettingsConfigDict(
-        case_sensitive=False,
-        extra="ignore",
+    APP_NAME: str = "PulseGrid AI"
+    APP_VERSION: str = "1.0.0"
+    ENVIRONMENT: str = "development"
+
+    API_V1_PREFIX: str = "/api/v1"
+
+    LOG_LEVEL: str = "INFO"
+
+    GEMINI_API_KEY: str = ""
+
+    DATABASE_URL: str = (
+        "postgresql://postgres:password@localhost/pulsegrid"
     )
 
-    # ------------------------------------------------------------------
-    # Application
-    # ------------------------------------------------------------------
-
-    app_name: str = Field(default="PulseGrid AI")
-    app_env: str = Field(default="development")
-    app_debug: bool = Field(default=True)
-
-    host: str = Field(default="0.0.0.0")
-    port: int = Field(default=8000)
-
-    api_v1_prefix: str = Field(default="/api/v1")
-
-    # ------------------------------------------------------------------
-    # Security
-    # ------------------------------------------------------------------
-
-    secret_key: str
-
-    jwt_algorithm: str = "HS256"
-
-    access_token_expire_minutes: int = 1440
-
-    # ------------------------------------------------------------------
-    # Database
-    # ------------------------------------------------------------------
-
-    database_url: str
-
-    postgres_db: str
-
-    postgres_user: str
-
-    postgres_password: str
-
-    # ------------------------------------------------------------------
-    # Logging
-    # ------------------------------------------------------------------
-
-    log_level: str = "INFO"
-
-    # ------------------------------------------------------------------
-    # Gemini
-    # ------------------------------------------------------------------
-
-    gemini_api_key: str = ""
-
-    # ------------------------------------------------------------------
-    # Google Cloud
-    # ------------------------------------------------------------------
-
-    google_cloud_project: str = ""
-
-    cloud_storage_bucket: str = ""
-
-    # ------------------------------------------------------------------
-    # CORS
-    # ------------------------------------------------------------------
-
-    backend_cors_origins: str = "http://localhost:5173"
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        case_sensitive=True,
+        extra="ignore",
+    )
 
 
 @lru_cache
 def get_settings() -> Settings:
-    """
-    Cached settings instance.
-    """
+    """Return cached application settings."""
     return Settings()
 
 
