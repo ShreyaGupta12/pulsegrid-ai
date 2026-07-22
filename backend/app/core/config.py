@@ -14,8 +14,10 @@ class Settings(BaseSettings):
 
     LOG_LEVEL: str = "INFO"
 
-    GEMINI_API_KEY: str = ""
-
+    GEMINI_API_KEY: str
+    GEMINI_MODEL: str = "gemini-3.5-flash"
+    GEMINI_TEMPERATURE: float = 0.2
+    GEMINI_MAX_OUTPUT_TOKENS: int = 2048
     DATABASE_URL: str = (
         "postgresql://postgres:password@localhost/pulsegrid"
     )
