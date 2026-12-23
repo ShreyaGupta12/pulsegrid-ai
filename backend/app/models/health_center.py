@@ -2,9 +2,9 @@
 Health Center ORM model.
 """
 
-from enum import Enum
 from app.core.enums import HealthCenterType
 from sqlalchemy import Boolean
+from sqlalchemy import CheckConstraint
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import Float
 from sqlalchemy import Integer
@@ -15,23 +15,18 @@ from sqlalchemy.orm import mapped_column
 from app.models.base_model import BaseModel
 
 
-class HealthCenterType(str, Enum):
-    """
-    Government health center categories.
-    """
-
-    SUB_CENTER = "SUB_CENTER"
-    PHC = "PHC"
-    CHC = "CHC"
-    DISTRICT_HOSPITAL = "DISTRICT_HOSPITAL"
-
-
 class HealthCenter(BaseModel):
     """
     Represents a government health facility.
     """
 
     __tablename__ = "health_centers"
+    __table_args__ = (
+        CheckConstraint(
+            "occupied_beds >= 0 AND occupied_beds <= total_beds",
+            name="ck_health_centers_occupied_beds_capacity",
+        ),
+    )
 
     # -------------------------------------------------------------------------
     # Identity
@@ -112,6 +107,12 @@ class HealthCenter(BaseModel):
     # -------------------------------------------------------------------------
 
     total_beds: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False,
+    )
+
+    occupied_beds: Mapped[int] = mapped_column(
         Integer,
         default=0,
         nullable=False,

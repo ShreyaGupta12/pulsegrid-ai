@@ -19,6 +19,11 @@ class HealthCenterService:
         self.repository = repository
 
     def create(self, data: HealthCenterCreate) -> HealthCenter:
+        if data.occupied_beds > data.total_beds:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Occupied beds cannot exceed total bed capacity.",
+            )
         existing = self.repository.get_by_center_code(data.center_code)
 
         if existing:
@@ -51,6 +56,14 @@ class HealthCenterService:
 
         health_center = self.get(health_center_id)
 
+        updates = data.model_dump(exclude_unset=True)
+        total_beds = updates.get("total_beds", health_center.total_beds)
+        occupied_beds = updates.get("occupied_beds", health_center.occupied_beds)
+        if occupied_beds > total_beds:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Occupied beds cannot exceed total bed capacity.",
+            )
         return self.repository.update(health_center, data)
 
     def delete(self, health_center_id: UUID) -> None:

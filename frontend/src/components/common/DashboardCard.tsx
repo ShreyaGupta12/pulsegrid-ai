@@ -18,12 +18,10 @@ export default function DashboardCard({
 }: DashboardCardProps) {
   return (
     <motion.div
-      whileHover={{
-        y: -4,
-        transition: { duration: 0.2 },
-      }}
+      whileHover={{ y: -2, transition: { duration: 0.16 } }}
       className={cn(
         `
+        surface-card
         rounded-3xl
         border
         border-slate-800

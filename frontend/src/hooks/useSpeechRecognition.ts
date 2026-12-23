@@ -1,9 +1,23 @@
 import { useState } from "react";
 
+type RecognitionAlternative = { transcript: string };
+type RecognitionResult = ArrayLike<RecognitionAlternative>;
+type RecognitionEvent = Event & { results: ArrayLike<RecognitionResult> };
+type RecognitionInstance = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onresult: ((event: RecognitionEvent) => void) | null;
+  start: () => void;
+};
+type RecognitionConstructor = new () => RecognitionInstance;
+
 declare global {
   interface Window {
-    webkitSpeechRecognition: any;
-    SpeechRecognition: any;
+    webkitSpeechRecognition?: RecognitionConstructor;
+    SpeechRecognition?: RecognitionConstructor;
   }
 }
 
@@ -14,16 +28,16 @@ export default function useSpeechRecognition() {
     onResult: (text: string) => void
   ) => {
 
-    const SpeechRecognition =
+    const SpeechRecognitionConstructor =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
+    if (!SpeechRecognitionConstructor) {
       alert("Speech recognition not supported.");
       return;
     }
 
-    const recognition = new SpeechRecognition();
+    const recognition = new SpeechRecognitionConstructor();
 
     recognition.lang = "en-IN";
     recognition.continuous = false;
@@ -37,7 +51,7 @@ export default function useSpeechRecognition() {
       setListening(false);
     };
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: RecognitionEvent) => {
       const transcript =
         event.results[0][0].transcript;
 

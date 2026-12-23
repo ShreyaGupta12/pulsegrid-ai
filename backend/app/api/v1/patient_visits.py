@@ -15,10 +15,12 @@ from app.schemas.patient_visit import (
 from app.services.patient_visit_service import (
     PatientVisitService,
 )
+from app.api.auth import require_admin
 
 router = APIRouter(
     prefix="/patient-visits",
     tags=["Patient Visits"],
+    dependencies=[Depends(require_admin)],
 )
 
 
@@ -66,6 +68,7 @@ def get_patient_visit(
     "",
     response_model=PatientVisitResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
 )
 def create_patient_visit(
     data: PatientVisitCreate,
@@ -79,6 +82,7 @@ def create_patient_visit(
 @router.put(
     "/{visit_id}",
     response_model=PatientVisitResponse,
+    dependencies=[Depends(require_admin)],
 )
 def update_patient_visit(
     visit_id: UUID,
@@ -104,6 +108,7 @@ def update_patient_visit(
 @router.delete(
     "/{visit_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
 )
 def delete_patient_visit(
     visit_id: UUID,

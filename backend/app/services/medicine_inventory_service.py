@@ -7,6 +7,8 @@ from app.schemas.medicine_inventory import (
     MedicineInventoryUpdate,
 )
 from app.utils.inventory import calculate_inventory_status
+from fastapi import HTTPException, status
+from app.models.stock_movement import StockMovement
 
 class MedicineInventoryService:
     """
@@ -19,6 +21,7 @@ class MedicineInventoryService:
     def create(
             self,
             data: MedicineInventoryCreate,
+            actor: str,
         ):
             payload = data.model_dump()
 
@@ -28,13 +31,26 @@ class MedicineInventoryService:
                 expiry_date=payload["expiry_date"],
             )
 
-            return self.repository.create(payload)
+            inventory = self.repository.create(payload, commit=False)
+            if inventory.current_stock > 0:
+                self.repository.db.add(
+                    StockMovement(
+                        inventory_id=inventory.id,
+                        movement_type="INITIAL_BALANCE",
+                        quantity=inventory.current_stock,
+                        actor=actor,
+                        notes="Opening stock recorded at inventory setup.",
+                    )
+                )
+            self.repository.db.commit()
+            self.repository.db.refresh(inventory)
+            return inventory
 
     def get(self, inventory_id):
         return self.repository.get(inventory_id)
 
     def list(self):
-        return self.repository.list()
+        return self.repository.list_all()
 
     def update(
         self,
@@ -58,6 +74,18 @@ class MedicineInventoryService:
             "expiry_date",
             inventory.expiry_date,
         )
+        maximum_stock = updates.get("maximum_stock", inventory.maximum_stock)
+        minimum_stock = updates.get("minimum_stock", inventory.minimum_stock)
+        if maximum_stock < minimum_stock:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Maximum stock must be at least the minimum stock.",
+            )
+        if current_stock > maximum_stock:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Current stock cannot exceed maximum stock.",
+            )
 
         updates["status"] = calculate_inventory_status(
             current_stock=current_stock,

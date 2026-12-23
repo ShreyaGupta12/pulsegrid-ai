@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { askAgent } from "@/services/agent";
 import { useAIStore } from "@/store/ai";
 import { useWorkflowStore } from "@/store/workflow";
+import { AgentResult } from "@/types/agent";
 
 export default function useAgentQuery() {
   const {
@@ -45,7 +46,7 @@ export default function useAgentQuery() {
       setResponse(data);
       addIncident(data);
 
-      const agent = Object.values(data.results)[0] as any;
+      const agent = Object.values(data.results)[0] as AgentResult | undefined;
 
       if (agent?.summary) {
         toast.success(agent.summary);
@@ -54,9 +55,7 @@ export default function useAgentQuery() {
       }
 
       return data;
-    } catch (error) {
-      console.error(error);
-
+    } catch {
       toast.error("Unable to process the request. Please try again.");
 
       return null;

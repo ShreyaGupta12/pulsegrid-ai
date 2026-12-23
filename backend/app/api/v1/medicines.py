@@ -14,10 +14,12 @@ from app.schemas.medicine import (
     MedicineUpdate,
 )
 from app.services.medicine_service import MedicineService
+from app.api.auth import get_current_role, require_admin
 
 router = APIRouter(
     prefix="/medicines",
     tags=["Medicines"],
+    dependencies=[Depends(get_current_role)],
 )
 
 
@@ -61,6 +63,7 @@ def get_medicine(
     "",
     response_model=MedicineResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
 )
 def create_medicine(
     data: MedicineCreate,
@@ -80,6 +83,7 @@ def create_medicine(
 @router.put(
     "/{medicine_id}",
     response_model=MedicineResponse,
+    dependencies=[Depends(require_admin)],
 )
 def update_medicine(
     medicine_id: UUID,
@@ -100,6 +104,7 @@ def update_medicine(
 @router.delete(
     "/{medicine_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
 )
 def delete_medicine(
     medicine_id: UUID,

@@ -1,19 +1,11 @@
-const API = "http://127.0.0.1:8000/api/v1";
+import { apiRequest, responseError } from "@/services/api";
+import { WorkflowResponse } from "@/types/agent";
 
-export async function askAgent(query: string) {
-  const response = await fetch(`${API}/agents/query`, {
+export async function askAgent(query: string): Promise<WorkflowResponse> {
+  const response = await apiRequest("/agents/query", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      query,
-    }),
+    body: JSON.stringify({ query }),
   });
-
-  if (!response.ok) {
-    throw new Error("Agent request failed");
-  }
-
-  return response.json();
+  if (!response.ok) throw await responseError(response);
+  return response.json() as Promise<WorkflowResponse>;
 }

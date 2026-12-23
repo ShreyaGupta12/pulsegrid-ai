@@ -2,34 +2,35 @@ from agents.base.agent import BaseAgent
 from agents.base.types import AgentResult
 from agents.base.state import WorkflowState
 
-from app.services.ai_service import ai_service
-from prompts.beds import SYSTEM_PROMPT
-
 class BedAgent(BaseAgent):
 
     name = "beds"
 
     async def execute(self, state: WorkflowState):
-        prompt = f"""
-            {SYSTEM_PROMPT}
-
-            User request:
-
-            {state.query}
-            """
-        
-        response = ai_service.generate_json(prompt)
-
-        summary = response.get(
-            "recommendation",
-            "No recommendation",
+        summary = state.context.get("summary", {})
+        total = summary.get("total_beds", 0)
+        occupied = summary.get("occupied_beds", 0)
+        available = summary.get("available_beds", 0)
+        response = {
+            "total_beds": total,
+            "occupied_beds": occupied,
+            "available_beds": available,
+        }
+        text = (
+            f"Recorded bed capacity is {total}: {occupied} occupied and "
+            f"{available} available."
+            if total
+            else "No bed-capacity records are available yet."
+        )
+        text, provider = await self.grounded_summary(
+            state.query, response, text
         )
 
         return AgentResult(
             agent=self.name,
-            summary=summary,
-            confidence=response.get("confidence", 0.95),
-            data=response,
+            summary=text,
+            confidence=1.0,
+            data={**response, "summary_source": provider},
         )
 
 

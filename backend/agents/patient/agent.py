@@ -2,36 +2,28 @@ from agents.base.agent import BaseAgent
 from agents.base.state import WorkflowState
 from agents.base.types import AgentResult
 
-from app.services.ai_service import ai_service
-from prompts.patients import SYSTEM_PROMPT
-
-
 class PatientAgent(BaseAgent):
 
     name = "patients"
 
     async def execute(self, state: WorkflowState):
-
-        prompt = f"""
-{SYSTEM_PROMPT}
-
-User request:
-
-{state.query}
-"""
-
-        response = ai_service.generate_json(prompt)
-
-        summary = response.get(
-            "recommendation",
-            "No recommendation",
+        visits = state.context.get("weekly_visits", [])
+        count = sum(item.get("visits", 0) for item in visits)
+        response = {"weekly_visits": visits, "recorded_visits": count}
+        summary = (
+            f"{count} patient visit(s) are recorded over the last seven days."
+            if count
+            else "No patient visits are recorded for the last seven days."
+        )
+        summary, provider = await self.grounded_summary(
+            state.query, response, summary
         )
 
         return AgentResult(
             agent=self.name,
             summary=summary,
-            confidence=response.get("confidence", 0.95),
-            data=response,
+            confidence=1.0,
+            data={**response, "summary_source": provider},
         )
 
 

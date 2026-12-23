@@ -28,13 +28,24 @@ export default function DecisionTimeline() {
     );
   }
 
-  const agentKey = Object.keys(response.results)[0];
-
-  const agent = response.results[agentKey];
+  const agent = Object.values(response.results)[0];
+  if (!agent) {
+    return (
+      <Card className="bg-slate-950 border-slate-800 rounded-2xl mt-8">
+        <CardContent className="p-6">
+          <h3 className="text-lg font-semibold">AI Decision Timeline</h3>
+          <p className="text-slate-400 mt-3">
+            No agent result was returned for this query.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const recommendation =
-    agent.data.recommendation ??
-    agent.summary;
+    typeof agent.data.recommendation === "string"
+      ? agent.data.recommendation
+      : agent.summary;
 
   const confidence = Math.round(
     agent.confidence * 100

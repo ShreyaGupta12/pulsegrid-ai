@@ -21,12 +21,15 @@ class MedicineInventoryRepository:
     def create(
             self,
             data: dict,
+            commit: bool = True,
         ) -> MedicineInventory:
 
             inventory = MedicineInventory(**data)
 
             self.db.add(inventory)
-            self.db.commit()
+            self.db.flush()
+            if commit:
+                self.db.commit()
             self.db.refresh(inventory)
 
             return inventory
@@ -38,7 +41,10 @@ class MedicineInventoryRepository:
 
         stmt = (
             select(MedicineInventory)
-            .where(MedicineInventory.id == inventory_id)
+            .where(
+                MedicineInventory.id == inventory_id,
+                MedicineInventory.is_active.is_(True),
+            )
         )
 
         return self.db.execute(stmt).scalar_one_or_none()
@@ -47,6 +53,7 @@ class MedicineInventoryRepository:
 
         stmt = (
             select(MedicineInventory)
+            .where(MedicineInventory.is_active.is_(True))
             .order_by(MedicineInventory.created_at.desc())
         )
 
@@ -73,7 +80,7 @@ class MedicineInventoryRepository:
         inventory: MedicineInventory,
     ) -> None:
 
-        self.db.delete(inventory)
+        inventory.is_active = False
         self.db.commit()
 
     def get_by_health_center(
@@ -135,5 +142,15 @@ class MedicineInventoryRepository:
                 MedicineInventory.status == InventoryStatus.EXPIRED,
                 MedicineInventory.is_active.is_(True),
             )
+            .all()
+        )
+
+    def list_movements(self, inventory_id: UUID):
+        from app.models.stock_movement import StockMovement
+
+        return list(
+            self.db.query(StockMovement)
+            .filter(StockMovement.inventory_id == inventory_id)
+            .order_by(StockMovement.created_at.desc())
             .all()
         )

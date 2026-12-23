@@ -13,8 +13,9 @@ dependencies = [
     "pydantic>=2.11.0",
     "pydantic-settings>=2.10.0",
     "python-dotenv>=1.1.0",
-    "python-jose[cryptography]>=3.5.0",
-    "passlib[bcrypt]>=1.7.4",
+    "email-validator>=2.2.0",
+    "langgraph>=1.0.0",
+    "google-genai>=1.0.0",
     "loguru>=0.7.3",
 ]
 
@@ -22,6 +23,7 @@ dependencies = [
 dev = [
     "pytest>=8.4.0",
     "httpx>=0.28.1",
+    "faker>=30.0.0",
     "ruff>=0.12.0",
     "black>=25.1.0",
 ]

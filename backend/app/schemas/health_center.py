@@ -23,6 +23,7 @@ class HealthCenterBase(BaseModel):
     email: EmailStr | None = None
 
     total_beds: int = Field(..., ge=0)
+    occupied_beds: int = Field(default=0, ge=0)
     doctor_capacity: int = Field(..., ge=0)
     pharmacy_capacity: int = Field(..., ge=0)
 
@@ -47,6 +48,7 @@ class HealthCenterUpdate(BaseModel):
     email: EmailStr | None = None
 
     total_beds: int | None = Field(default=None, ge=0)
+    occupied_beds: int | None = Field(default=None, ge=0)
     doctor_capacity: int | None = Field(default=None, ge=0)
     pharmacy_capacity: int | None = Field(default=None, ge=0)
 

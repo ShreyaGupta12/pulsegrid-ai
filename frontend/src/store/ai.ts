@@ -1,17 +1,18 @@
 import { create } from "zustand";
+import { WorkflowResponse } from "@/types/agent";
 
 interface AIState {
   loading: boolean;
 
-  response: any;
+  response: WorkflowResponse | null;
 
-  incidents: any[];
+  incidents: WorkflowResponse[];
 
   setLoading: (loading: boolean) => void;
 
-  setResponse: (response: any) => void;
+  setResponse: (response: WorkflowResponse) => void;
 
-  addIncident: (incident: any) => void;
+  addIncident: (incident: WorkflowResponse) => void;
 
   clearIncidents: () => void;
 }

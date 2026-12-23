@@ -9,7 +9,6 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import ENUM
 
 # revision identifiers, used by Alembic.
 revision: str = '4296ec3777ba'
@@ -37,19 +36,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['health_center_id'], ['health_centers.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    sa.Column(
-        'status',
-        ENUM(
-            'PRESENT',
-            'ABSENT',
-            'ON_LEAVE',
-            'LATE',
-            name='attendancestatus',
-            create_type=False,
-        ),
-        nullable=False,
-    ),
-        op.create_index(op.f('ix_doctor_attendance_health_center_id'), 'doctor_attendance', ['health_center_id'], unique=False)
+    op.create_index(op.f('ix_doctor_attendance_health_center_id'), 'doctor_attendance', ['health_center_id'], unique=False)
     # ### end Alembic commands ###
 
 

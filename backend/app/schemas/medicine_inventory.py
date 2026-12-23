@@ -36,7 +36,6 @@ class MedicineInventoryCreate(MedicineInventoryBase):
 
 
 class MedicineInventoryUpdate(BaseModel):
-    current_stock: int | None = Field(default=None, ge=0)
     minimum_stock: int | None = Field(default=None, ge=0)
     maximum_stock: int | None = Field(default=None, gt=0)
     reorder_level: int | None = Field(default=None, ge=0)
@@ -49,8 +48,6 @@ class MedicineInventoryUpdate(BaseModel):
     )
 
     expiry_date: date | None = None
-    last_restocked: datetime | None = None
-
     is_active: bool | None = None
 
 

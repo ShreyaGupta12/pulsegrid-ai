@@ -17,8 +17,11 @@ engine = create_engine(
     settings.database_url,
     echo=settings.app_debug,
     pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
+    **(
+        {"pool_size": 10, "max_overflow": 20}
+        if not settings.database_url.startswith("sqlite")
+        else {}
+    ),
 )
 
 # -----------------------------------------------------------------------------

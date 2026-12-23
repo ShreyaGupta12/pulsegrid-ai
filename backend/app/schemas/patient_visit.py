@@ -21,10 +21,7 @@ class PatientVisitBase(BaseModel):
 
     department: Department
 
-    diagnosis: str | None = Field(
-        default=None,
-        max_length=500,
-    )
+    diagnosis: str = Field(min_length=1, max_length=255)
 
     symptoms: str | None = Field(
         default=None,
@@ -36,10 +33,7 @@ class PatientVisitBase(BaseModel):
         max_length=500,
     )
 
-    doctor_name: str | None = Field(
-        default=None,
-        max_length=200,
-    )
+    doctor_name: str = Field(min_length=1, max_length=150)
 
     consultation_time_minutes: int = Field(
         default=15,
@@ -64,13 +58,13 @@ class PatientVisitUpdate(BaseModel):
 
     department: Department | None = None
 
-    diagnosis: str | None = Field(default=None, max_length=500)
+    diagnosis: str | None = Field(default=None, min_length=1, max_length=255)
 
     symptoms: str | None = Field(default=None, max_length=500)
 
     prescribed_medicines: str | None = Field(default=None, max_length=500)
 
-    doctor_name: str | None = Field(default=None, max_length=200)
+    doctor_name: str | None = Field(default=None, min_length=1, max_length=150)
 
     consultation_time_minutes: int | None = Field(
         default=None,

@@ -1,23 +1,19 @@
-from app.services.ai_service import ai_service
-
-from .prompts import ROUTER_PROMPT
-
-
 class SupervisorRouter:
-
     def route(self, query: str):
-
-        prompt = f"""
-{ROUTER_PROMPT}
-
-User Query:
-
-{query}
-"""
-
-        response = ai_service.generate_json(prompt)
-
-        return response.get("agent", "inventory")
+        normalized = query.casefold()
+        if any(word in normalized for word in ("bed", "occupancy", "capacity")):
+            return "beds"
+        if any(
+            word in normalized
+            for word in ("doctor", "attendance", "physician", "staff")
+        ):
+            return "doctors"
+        if any(
+            word in normalized
+            for word in ("patient", "visit", "footfall", "department")
+        ):
+            return "patients"
+        return "inventory"
 
 
 router = SupervisorRouter()

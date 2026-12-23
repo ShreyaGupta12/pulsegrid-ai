@@ -12,6 +12,7 @@ export default function ChartCard({
   return (
     <div
       className="
+      surface-card
       rounded-3xl
       border
       border-slate-700

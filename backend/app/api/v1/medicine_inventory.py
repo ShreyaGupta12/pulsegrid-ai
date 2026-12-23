@@ -15,10 +15,13 @@ from app.schemas.medicine_inventory import (
 from app.services.medicine_inventory_service import (
     MedicineInventoryService,
 )
+from app.api.auth import get_current_role, require_admin
+from app.schemas.inventory_workflow import StockMovementResponse
 
 router = APIRouter(
     prefix="/medicine-inventory",
     tags=["Medicine Inventory"],
+    dependencies=[Depends(get_current_role)],
 )
 
 
@@ -41,10 +44,6 @@ def list_inventory(
     return service.list()
 
 
-@router.get(
-    "/{inventory_id}",
-    response_model=MedicineInventoryResponse,
-)
 @router.get(
     "/low-stock",
     response_model=list[MedicineInventoryResponse],
@@ -80,6 +79,10 @@ def list_expired(
 ):
     return service.list_expired()
 
+@router.get(
+    "/{inventory_id}",
+    response_model=MedicineInventoryResponse,
+)
 def get_inventory(
     inventory_id: UUID,
     service: MedicineInventoryService = Depends(
@@ -101,19 +104,40 @@ def get_inventory(
     "",
     response_model=MedicineInventoryResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
 )
 def create_inventory(
     data: MedicineInventoryCreate,
+    role: str = Depends(require_admin),
     service: MedicineInventoryService = Depends(
         get_medicine_inventory_service
     ),
 ):
-    return service.create(data)
+    return service.create(data, actor=role)
+
+
+@router.get(
+    "/{inventory_id}/movements",
+    response_model=list[StockMovementResponse],
+)
+def list_movements(
+    inventory_id: UUID,
+    service: MedicineInventoryService = Depends(
+        get_medicine_inventory_service
+    ),
+):
+    if service.get(inventory_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Inventory record not found",
+        )
+    return service.repository.list_movements(inventory_id)
 
 
 @router.put(
     "/{inventory_id}",
     response_model=MedicineInventoryResponse,
+    dependencies=[Depends(require_admin)],
 )
 def update_inventory(
     inventory_id: UUID,
@@ -136,6 +160,7 @@ def update_inventory(
 @router.delete(
     "/{inventory_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
 )
 def delete_inventory(
     inventory_id: UUID,

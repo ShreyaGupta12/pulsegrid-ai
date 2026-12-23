@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 
 import useSpeechRecognition from "@/hooks/useSpeechRecognition";
 import useAgentQuery from "@/hooks/useAgentQuery";
+import { AgentResult, WorkflowResponse } from "@/types/agent";
 
 export default function AgentChat() {
   const [query, setQuery] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<WorkflowResponse | null>(null);
 
   const { runQuery } = useAgentQuery();
 
@@ -34,7 +35,7 @@ export default function AgentChat() {
 
   const agent =
     result &&
-    (Object.values(result.results)[0] as any);
+    (Object.values(result.results)[0] as AgentResult | undefined);
 
   return (
     <Card className="rounded-3xl border-slate-800 bg-slate-950 shadow-xl">

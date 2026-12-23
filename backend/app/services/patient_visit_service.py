@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from uuid import UUID
 
+from app.core.enums import Department
 from app.models.patient_visit import PatientVisit
 from app.repositories.patient_visit_repository import (
     PatientVisitRepository,
@@ -9,9 +12,6 @@ from app.schemas.patient_visit import (
     PatientVisitUpdate,
 )
 
-print("list =", list)
-print("type(list) =", type(list))
-print("PatientVisit =", PatientVisit)
 
 class PatientVisitService:
     """
@@ -36,7 +36,7 @@ class PatientVisitService:
     ) -> PatientVisit | None:
         return self.repository.get(visit_id)
 
-    def list(self):
+    def list(self) -> list[PatientVisit]:
         return self.repository.list_all()
 
     def update(
@@ -54,15 +54,16 @@ class PatientVisitService:
 
     def get_by_health_center(
         self,
-        health_center_id: UUID,):
+        health_center_id: UUID,
+    ) -> list[PatientVisit]:
         return self.repository.get_by_health_center(
             health_center_id
         )
 
     def get_by_department(
         self,
-        department,
-    ):
+        department: Department,
+    ) -> list[PatientVisit]:
         return self.repository.get_by_department(
             department
         )

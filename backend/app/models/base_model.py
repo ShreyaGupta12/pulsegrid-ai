@@ -3,10 +3,11 @@ Abstract base model shared by all database entities.
 """
 
 from datetime import datetime, timezone
+from uuid import UUID
 from uuid import uuid4
 
 from sqlalchemy import DateTime
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Uuid
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
@@ -26,7 +27,7 @@ class BaseModel(Base):
     __abstract__ = True
 
     id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True),
+        Uuid(as_uuid=True),
         primary_key=True,
         default=uuid4,
     )
